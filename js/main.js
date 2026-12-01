@@ -1,13 +1,13 @@
 // Página inicial, leitura do arquivo e o player de stories.
 
-import { parseChat, titleFromFileName } from './parser.js?v=3';
-import { computeStats } from './stats.js?v=3';
-import { buildSlides, renderSlide, W, H } from './slides.js?v=3';
-import { isZip, chatTextFromZip, makeZip } from './zip.js?v=3';
-import { sampleChat } from './sample.js?v=3';
+import { parseChat, titleFromFileName } from './parser.js?v=4';
+import { computeStats } from './stats.js?v=4';
+import { buildSlides, renderSlide, W, H } from './slides.js?v=4';
+import { isZip, chatTextFromZip, makeZip } from './zip.js?v=4';
+import { sampleChat } from './sample.js?v=4';
 
 // Mude com tools/versao.sh: o número também vai nos imports (?v=) pra o navegador não usar arquivo velho.
-export const VERSION = '3';
+export const VERSION = '4';
 
 const $ = (selector) => document.querySelector(selector);
 const FINAL = 30; // instante usado pra desenhar a tela "pronta" (imagens pra baixar)
