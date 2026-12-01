@@ -1,10 +1,13 @@
 // Página inicial, leitura do arquivo e o player de stories.
 
-import { parseChat, titleFromFileName } from './parser.js';
-import { computeStats } from './stats.js';
-import { buildSlides, renderSlide, W, H } from './slides.js';
-import { isZip, chatTextFromZip, makeZip } from './zip.js';
-import { sampleChat } from './sample.js';
+import { parseChat, titleFromFileName } from './parser.js?v=3';
+import { computeStats } from './stats.js?v=3';
+import { buildSlides, renderSlide, W, H } from './slides.js?v=3';
+import { isZip, chatTextFromZip, makeZip } from './zip.js?v=3';
+import { sampleChat } from './sample.js?v=3';
+
+// Mude com tools/versao.sh: o número também vai nos imports (?v=) pra o navegador não usar arquivo velho.
+export const VERSION = '3';
 
 const $ = (selector) => document.querySelector(selector);
 const FINAL = 30; // instante usado pra desenhar a tela "pronta" (imagens pra baixar)
@@ -29,7 +32,7 @@ function toast(message) {
   el.textContent = message;
   el.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.hidden = true; }, 7000);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 12000);
 }
 
 function loading(on) {
@@ -48,16 +51,34 @@ async function openFile(file) {
     await start(raw, titleFromFileName(file.name));
   } catch (error) {
     console.error(error);
-    toast(ERRORS[error.message] || ERRORS.vazio);
+    toast(errorMessage(error));
   } finally {
     loading(false);
     $('#file').value = '';
   }
 }
 
+// Pega só o começo da primeira linha com data (ex.: "26/08/2026 8:06 da manhã"),
+// pra mostrar qual formato o site não entendeu. Fica só na tela da pessoa.
+function dateFormatHint(raw) {
+  const line = String(raw).split(/\r?\n/, 50).find((l) => /^\W{0,3}\[?\d/.test(l));
+  const m = line && line.match(/^\W{0,3}(\[?\d[\d/.,\-\s:]*[^\-\]\n]{0,24}?)\s*(?:[\-–]|\])/);
+  return m ? m[1].trim().slice(0, 40) : '';
+}
+
+function errorMessage(error) {
+  if (ERRORS[error.message] && error.message !== 'vazio') return ERRORS[error.message];
+  if (error.message === 'vazio') {
+    return error.hint
+      ? `Não reconheci as datas desse arquivo. As linhas começam com "${error.hint}", um formato que o site ainda não conhece (versão ${VERSION}).`
+      : ERRORS.vazio;
+  }
+  return `Algo deu errado ao ler o arquivo (${String(error.name || error).slice(0, 40)}). Tente de novo ou use outro navegador (versão ${VERSION}).`;
+}
+
 async function start(raw, title) {
   const messages = parseChat(raw);
-  if (messages.length < 2) throw new Error('vazio');
+  if (messages.length < 2) throw Object.assign(new Error('vazio'), { hint: dateFormatHint(raw) });
   const stats = computeStats(messages, { title });
   await fontsReady;
   openStory(stats);
@@ -295,5 +316,6 @@ window.addEventListener('keydown', (e) => {
   else if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); setPaused(!story.paused); }
 });
 
+$('#version').textContent = VERSION;
 preview();
 if (new URLSearchParams(location.search).has('exemplo')) $('#demo').click();

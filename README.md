@@ -64,6 +64,16 @@ npm test
 
 Os testes cobrem os formatos de exportação do Android e do iPhone (em português, inglês e espanhol, com horário de 24 horas, AM/PM ou "da tarde"), o `.zip` do iPhone e os cálculos das estatísticas.
 
+### Publicar uma mudança
+
+O GitHub Pages deixa os arquivos guardados no navegador por até 10 minutos. Antes de enviar uma mudança, suba a versão, pra quem já abriu o site receber os arquivos novos na hora:
+
+```bash
+./tools/versao.sh
+```
+
+A versão aparece no rodapé do site.
+
 ### Gerar as imagens do README
 
 Com o servidor rodando:

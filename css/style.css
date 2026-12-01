@@ -25,6 +25,7 @@
   --cream: #FFF1E2;
   --font: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --shadow: 6px 6px 0 var(--ink);
+  color-scheme: light dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -475,3 +476,46 @@ h2 {
 .bottom p { margin: 0 0 6px; }
 .bottom a, .privacy a { text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .privacy a { color: var(--lime); }
+
+/* ---------- modo escuro ----------
+   Desenhado de propósito: assim o navegador não "escurece" o site sozinho
+   (o que deixava o "Zap" verde-escuro e os cartões apagados). */
+@media (prefers-color-scheme: dark) {
+  :root { --night: #121212; --night-card: #1C1C1C; }
+
+  body { color: var(--paper); background: var(--night); }
+  :focus-visible, .drop:focus-within { outline-color: var(--lime); }
+
+  .logo-bubble { fill: var(--lime); }
+  .logo-z { stroke: var(--ink); }
+
+  .top-link { color: var(--paper); background: var(--night-card); border-color: var(--paper); }
+  .top-link:hover { color: var(--ink); background: var(--lime); }
+
+  .sticker { color: var(--paper); background: var(--night-card); border-color: var(--paper); box-shadow: 3px 3px 0 var(--lime); }
+  mark { color: var(--ink); background: var(--lime); }
+
+  .drop { color: var(--paper); background: var(--night-card); border-color: var(--paper); box-shadow: 6px 6px 0 var(--lime); }
+  .drop:hover { box-shadow: 8px 8px 0 var(--lime); }
+  .drop-icon { color: var(--ink); background: var(--lime); }
+  body.dragging .drop { color: var(--ink); background: var(--lime); }
+
+  .ghost { color: var(--paper); }
+  .ghost:hover { text-decoration-color: var(--lime); }
+
+  .phone { border-color: #2E2E2E; background: #2E2E2E; }
+  .float { color: var(--ink); }
+
+  .step { background: var(--night-card); border-color: var(--paper); box-shadow: 6px 6px 0 var(--paper); }
+  .chip { color: var(--ink); border-color: var(--ink); }
+  .chip.pink { color: #fff; }
+
+  .privacy { color: var(--ink); background: var(--paper); }
+  .privacy h2 { color: var(--blue); }
+  .privacy a { color: var(--blue); }
+
+  .loading { color: var(--paper); background: rgba(18, 18, 18, 0.94); }
+  .toast { color: var(--ink); background: var(--paper); }
+}
+
+.version { font-size: 13px; opacity: 0.7; }

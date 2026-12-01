@@ -8,7 +8,9 @@
   <meta name="referrer" content="no-referrer">
   <title>Retrospectiva do Zap: sua conversa do WhatsApp em stories</title>
   <meta name="description" content="Quem manda mais mensagem, o emoji de vocês, o maior kkkk da história. A retrospectiva da sua conversa do WhatsApp em stories, sem enviar nada pra lugar nenhum.">
-  <meta name="theme-color" content="#F4EFE6">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F4EFE6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Retrospectiva do Zap">
   <meta property="og:description" content="A retrospectiva da sua conversa do WhatsApp em stories. Nada sai do seu aparelho.">
@@ -17,13 +19,13 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css">
-  <script type="module" src="js/main.js"></script>
+  <link rel="stylesheet" href="css/style.css?v=3">
+  <script type="module" src="js/main.js?v=3"></script>
 </head>
 <body>
   <header class="top">
     <a class="brand" href="./">
-      <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M8 6h32a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H20l-10 9v-9H8a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6z" fill="#111"/><path d="M15 16h18L16 28h17" stroke="#D4FF3A" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M8 6h32a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H20l-10 9v-9H8a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6z" fill="#111" class="logo-bubble"/><path class="logo-z" d="M15 16h18L16 28h17" stroke="#D4FF3A" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
       Retrospectiva do Zap
     </a>
     <a class="top-link" href="#como">Como funciona</a>
@@ -96,6 +98,7 @@
   <footer class="bottom">
     <p>Feito por quem manda kkkk demais · <a href="https://github.com/luiz11matheus2006-ship-it/retrospectiva-zap">Código no GitHub</a></p>
     <p>Projeto independente, sem ligação com o WhatsApp nem com a Meta.</p>
+    <p class="version">versão <span id="version"></span></p>
   </footer>
 
   <div class="story" id="story" role="dialog" aria-modal="true" aria-label="Sua retrospectiva" hidden>
