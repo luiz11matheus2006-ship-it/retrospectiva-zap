@@ -22,6 +22,8 @@ export const C = {
   navy: '#0D1433',
   orange: '#FF8A00',
   cream: '#FFF1E2',
+  sky: '#7CC6FF',
+  peach: '#FFB38A',
 };
 
 // ---------- movimento ----------

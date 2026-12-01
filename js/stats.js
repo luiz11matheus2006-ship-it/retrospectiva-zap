@@ -96,6 +96,30 @@ const median = (list) => {
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 };
 
+const GOOD_MORNING = /\bbo+m+\s*dia+\b/;
+const GOOD_NIGHT = /\bboa+\s*noite+\b/;
+
+// Palavras que uma pessoa usa bem mais que as outras (razão de frequências, com suavização).
+function distinctiveWords(mine, all) {
+  let nMine = 0;
+  let nAll = 0;
+  for (const c of mine.values()) nMine += c;
+  for (const c of all.values()) nAll += c;
+  const nOther = nAll - nMine;
+  if (nMine < 80 || nOther < 80) return [];
+  const vocab = all.size;
+  const minCount = Math.max(4, Math.round(nMine / 4000));
+  const scored = [];
+  for (const [word, c] of mine) {
+    if (c < minCount) continue;
+    const other = (all.get(word) || 0) - c;
+    const ratio = ((c + 1) / (nMine + vocab)) / ((other + 1) / (nOther + vocab));
+    if (ratio < 1.8) continue;
+    scored.push({ word, count: c, score: Math.log(ratio) * Math.log(1 + c) });
+  }
+  return scored.sort((a, b) => b.score - a.score).slice(0, 6).map(({ word, count }) => ({ word, count }));
+}
+
 const PERIODS = [
   { id: 'madrugada', from: 0, to: 5 },
   { id: 'manha', from: 6, to: 11 },
@@ -112,7 +136,8 @@ export function computeStats(messages, { title = '' } = {}) {
     let p = people.get(name);
     if (!p) {
       p = { name, count: 0, texts: 0, words: 0, laughs: 0, emojis: new Map(), emojiCount: 0, starts: 0, replyTimes: [],
-        audio: 0, sticker: 0, photo: 0, video: 0, media: 0, deleted: 0 };
+        audio: 0, sticker: 0, photo: 0, video: 0, media: 0, deleted: 0,
+        questions: 0, goodMorning: 0, goodNight: 0, lateNight: 0, vocab: new Map() };
       people.set(name, p);
     }
     return p;
@@ -128,6 +153,11 @@ export function computeStats(messages, { title = '' } = {}) {
   let first = null;
   let previous = null;
   let totalWords = 0;
+  const perMonth = new Map();
+  let burst = { count: 0, author: null, date: null };
+  let run = { count: 0, author: null, date: null };
+  let gapRecord = null;
+  let longest = null;
 
   for (const m of list) {
     const p = person(m.author);
@@ -136,10 +166,19 @@ export function computeStats(messages, { title = '' } = {}) {
     byWeekday[m.date.getDay()]++;
     const key = dayKey(m.date);
     perDay.set(key, (perDay.get(key) || 0) + 1);
+    const month = key.slice(0, 7);
+    perMonth.set(month, (perMonth.get(month) || 0) + 1);
+    if (m.date.getHours() < 6) p.lateNight++;
 
     const gap = previous ? m.date - previous.date : Infinity;
     if (gap >= NEW_CONVERSATION) p.starts++;
     else if (previous.author !== m.author) p.replyTimes.push(gap);
+    if (previous && (!gapRecord || gap > gapRecord.ms)) gapRecord = { ms: gap, from: previous.date, to: m.date };
+
+    // Maior rajada: mensagens seguidas da mesma pessoa, sem ninguém responder no meio.
+    if (run.author === m.author) run.count++;
+    else run = { count: 1, author: m.author, date: m.date };
+    if (run.count > burst.count) burst = { ...run };
     previous = m;
 
     if (m.edited) media.edited++;
@@ -151,9 +190,15 @@ export function computeStats(messages, { title = '' } = {}) {
     if (!first && m.text) first = m;
     p.texts++;
 
+    const lower = m.text.toLowerCase();
+    if (m.text.includes('?')) p.questions++;
+    if (GOOD_MORNING.test(lower)) p.goodMorning++;
+    if (GOOD_NIGHT.test(lower)) p.goodNight++;
+
     const tokens = m.text.replace(URL, ' ').toLowerCase().match(WORD) || [];
     p.words += tokens.length;
     totalWords += tokens.length;
+    if (!longest || tokens.length > longest.words) longest = { words: tokens.length, author: m.author, date: m.date };
     for (const token of tokens) {
       const kind = laughKind(token);
       if (kind) {
@@ -168,6 +213,7 @@ export function computeStats(messages, { title = '' } = {}) {
       }
       if (token.length < 3 || STOPWORDS.has(token) || /^\d+$/.test(token)) continue;
       words.set(token, (words.get(token) || 0) + 1);
+      p.vocab.set(token, (p.vocab.get(token) || 0) + 1);
     }
 
     if (NON_ASCII.test(m.text)) p.emojiCount += countEmojis(m.text, emojis, p.emojis);
@@ -177,15 +223,15 @@ export function computeStats(messages, { title = '' } = {}) {
   const days = [...perDay.keys()].sort();
   let streak = { days: 1, from: days[0], to: days[0] };
   let silence = { days: 0, from: null, to: null };
-  let run = 1;
+  let streakRun = 1;
   let runStart = days[0];
   for (let i = 1; i < days.length; i++) {
     const diff = dayNumber(days[i]) - dayNumber(days[i - 1]);
     if (diff === 1) {
-      run++;
-      if (run > streak.days) streak = { days: run, from: runStart, to: days[i] };
+      streakRun++;
+      if (streakRun > streak.days) streak = { days: streakRun, from: runStart, to: days[i] };
     } else {
-      run = 1;
+      streakRun = 1;
       runStart = days[i];
       if (diff - 1 > silence.days) silence = { days: diff - 1, from: days[i - 1], to: days[i] };
     }
@@ -217,7 +263,24 @@ export function computeStats(messages, { title = '' } = {}) {
       replyMedian: median(p.replyTimes),
       replyMean: p.replyTimes.length ? p.replyTimes.reduce((s, x) => s + x, 0) / p.replyTimes.length : null,
       avgWords: p.texts ? p.words / p.texts : 0,
+      questions: p.questions,
+      goodMorning: p.goodMorning,
+      goodNight: p.goodNight,
+      lateNight: p.lateNight,
     }));
+
+  // Mês a mês, incluindo meses sem nenhuma mensagem.
+  const byMonth = [];
+  for (let d = new Date(start.getFullYear(), start.getMonth(), 1); d <= end; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
+    const k = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+    byMonth.push({ date: d, count: perMonth.get(k) || 0 });
+  }
+  const peakMonth = byMonth.reduce((best, m) => (m.count > best.count ? m : best), byMonth[0]);
+
+  const ranked = [...people.values()].sort((a, b) => b.count - a.count);
+  const distinctive = ranked.slice(0, 4)
+    .map((p) => ({ name: p.name, words: distinctiveWords(p.vocab, words) }))
+    .filter((d) => d.words.length >= 3);
 
   const periodShares = PERIODS.map((pr) => {
     let n = 0;
@@ -259,5 +322,18 @@ export function computeStats(messages, { title = '' } = {}) {
     },
     media,
     first: first ? { date: first.date, author: first.author, text: first.text } : null,
+    byMonth,
+    peakMonth,
+    distinctive,
+    questions: peopleList.reduce((s, p) => s + p.questions, 0),
+    greetings: {
+      morning: peopleList.reduce((s, p) => s + p.goodMorning, 0),
+      night: peopleList.reduce((s, p) => s + p.goodNight, 0),
+    },
+    records: {
+      burst: burst.count >= 2 ? burst : null,
+      gap: gapRecord,
+      longest: longest && longest.words > 0 ? longest : null,
+    },
   };
 }

@@ -8,7 +8,7 @@ import {
   W, H, M, C, ease, easeBack, easeInOut, clamp, seeded,
   fmt, fmtDate, fmtDayMonth, fmtMonthYear, fmtTime, fmtDuration, pct, WEEKDAYS,
   rect, card, circle, text, measure, fit, ellipsize, wrap, paragraph, background, label, footer, grain,
-} from './draw.js?v=5';
+} from './draw.js?v=7';
 
 const DAY = 86400000;
 
@@ -653,7 +653,214 @@ const resumo = {
   },
 };
 
-const ALL = [abertura, primeira, total, pessoas, horarios, dia, palavras, emojis, risadas, resposta, midia, resumo];
+// ------------------------------------------------------------------ linha do tempo (mês a mês)
+const MONTHS_LONG = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+const linha = {
+  id: 'linha-do-tempo',
+  dur: 7,
+  when: (S) => S.byMonth.length >= 2,
+  draw(ctx, t, S) {
+    background(ctx, C.cream);
+    label(ctx, 'Linha do tempo', C.tomato, t);
+    paragraph(ctx, 'Mês a mês', M, 340, W - 2 * M, { size: 130, color: C.ink, reveal: ease(t, 0.1, 0.8) });
+
+    const months = S.byMonth;
+    const n = months.length;
+    const gap = n <= 12 ? 14 : n <= 24 ? 8 : n <= 48 ? 4 : 2;
+    const bw = Math.max(2, (W - 2 * M - gap * (n - 1)) / n);
+    const top = 560;
+    const bottom = 1260;
+    const max = S.peakMonth.count || 1;
+    months.forEach((m, i) => {
+      const x = M + i * (bw + gap);
+      const h = Math.max(6, (bottom - top - 90) * (m.count / max) * ease(t, 0.6 + i * (1.2 / n), 0.7));
+      rect(ctx, x, bottom - h, bw, h, Math.min(bw / 2, 14), m === S.peakMonth ? C.tomato : C.ink);
+    });
+    const pi = months.indexOf(S.peakMonth);
+    const px = M + pi * (bw + gap) + bw / 2;
+    pop(ctx, t, 2.0, px, top + 42, () => {
+      const str = fmt(S.peakMonth.count);
+      const w = measure(ctx, str, 40) + 44;
+      const x = clamp(px - w / 2, M, W - M - w);
+      rect(ctx, x, top + 10, w, 64, 32, C.tomato);
+      text(ctx, str, x + w / 2, top + 56, { size: 40, color: C.white, align: 'center' });
+    });
+    rise(ctx, t, 1.2, () => {
+      text(ctx, fmtMonthYear(months[0].date), M, bottom + 64, { size: 36, weight: 700, color: C.ink, alpha: 0.7 });
+      text(ctx, fmtMonthYear(months[n - 1].date), W - M, bottom + 64, { size: 36, weight: 700, color: C.ink, align: 'right', alpha: 0.7 });
+    });
+
+    const pm = S.peakMonth.date;
+    rise(ctx, t, 2.3, () => paragraph(ctx, `O mês mais animado foi ${MONTHS_LONG[pm.getMonth()]} de ${pm.getFullYear()}, com ${fmt(S.peakMonth.count)} mensagens.`, M, 1450, W - 2 * M, { size: 58, color: C.ink, maxLines: 3 }));
+    rise(ctx, t, 2.6, () => text(ctx, `Em média, ${fmt(S.total / n)} mensagens por mês.`, M, 1700, { size: 40, weight: 700, color: C.ink, alpha: 0.7 }));
+    footer(ctx, C.ink, years(S));
+  },
+};
+
+// ------------------------------------------------------------------ jeito de falar (palavras de cada um)
+const jeito = {
+  id: 'jeito-de-falar',
+  dur: 7,
+  when: (S) => S.distinctive.length >= 2,
+  draw(ctx, t, S) {
+    background(ctx, C.sky);
+    label(ctx, 'Jeito de falar', C.ink, t);
+    const titleH = paragraph(ctx, 'As palavras de cada um', M, 340, W - 2 * M, { size: 110, color: C.ink, reveal: ease(t, 0.1, 0.8) });
+    let y = 340 + titleH + 30;
+    const list = S.distinctive.slice(0, S.isGroup ? 3 : 2);
+    const maxWords = list.length > 2 ? 4 : 6;
+    const ph = 92;
+    const size = 50;
+    list.forEach((d, i) => {
+      const nameY = y + 60;
+      rise(ctx, t, 0.6 + i * 0.5, () => text(ctx, ellipsize(ctx, short(d.name), W - 2 * M, 64), M, nameY, { size: 64, color: C.ink }));
+      let x = M;
+      let rowY = y + 100;
+      d.words.slice(0, maxWords).forEach((w, j) => {
+        const word = ellipsize(ctx, w.word, W - 2 * M - 64, size);
+        const pw = measure(ctx, word, size) + 64;
+        if (x + pw > W - M) { x = M; rowY += ph + 22; }
+        const xx = x;
+        const yy = rowY;
+        pop(ctx, t, 0.8 + i * 0.5 + j * 0.1, xx + pw / 2, yy + ph / 2, () => {
+          card(ctx, xx, yy, pw, ph, { fill: i % 2 ? C.yellow : C.white, r: ph / 2, offset: 8, lw: 5 });
+          text(ctx, word, xx + pw / 2, yy + ph / 2 + size * 0.35, { size, color: C.ink, align: 'center' });
+        });
+        x += pw + 20;
+      });
+      y = rowY + ph + 60;
+    });
+    const caption = S.isGroup ? 'Palavras que cada um usa bem mais que o resto do grupo.' : 'Palavras que cada um usa bem mais que o outro.';
+    rise(ctx, t, 2.2, () => paragraph(ctx, caption, M, Math.min(y + 30, 1700), W - 2 * M, { size: 40, weight: 700, color: C.ink, alpha: 0.75, maxLines: 2 }));
+    footer(ctx, C.ink, years(S));
+  },
+};
+
+// ------------------------------------------------------------------ perguntas
+const perguntas = {
+  id: 'perguntas',
+  dur: 6.5,
+  when: (S) => S.questions >= 10 && S.people.length >= 2,
+  draw(ctx, t, S) {
+    background(ctx, C.peach);
+    ctx.save();
+    ctx.translate(840, 700);
+    ctx.rotate(0.18 + Math.sin(t * 1.5) * 0.03);
+    text(ctx, '?', 0, 0, { size: 900, color: C.white, align: 'center', baseline: 'middle', alpha: 0.4 * ease(t, 0.2, 0.8) });
+    ctx.restore();
+    label(ctx, 'Perguntas', C.ink, t);
+    const titleH = paragraph(ctx, 'Quem pergunta mais?', M, 340, W - 2 * M, { size: 110, color: C.ink, reveal: ease(t, 0.1, 0.8) });
+
+    const size = fit(ctx, fmt(S.questions), W - 2 * M, 220);
+    const ny = 340 + titleH + size * 0.75;
+    rise(ctx, t, 0.4, () => text(ctx, fmt(S.questions * ease(t, 0.5, 1.4, easeInOut)), M - 6, ny, { size, color: C.ink }));
+    rise(ctx, t, 0.6, () => text(ctx, S.questions === 1 ? 'pergunta' : 'perguntas', M, ny + 100, { size: 90, color: C.ink, alpha: 0.85 }));
+
+    const list = [...S.people].sort((a, b) => b.questions - a.questions).slice(0, S.isGroup ? 4 : 2);
+    const max = list[0].questions || 1;
+    let y = ny + 190;
+    list.forEach((p, i) => {
+      const yy = y + i * 150;
+      rise(ctx, t, 1.0 + i * 0.15, () => {
+        text(ctx, ellipsize(ctx, short(p.name), W - 2 * M - 220, 52), M, yy + 50, { size: 52, color: C.ink });
+        text(ctx, fmt(p.questions), W - M, yy + 50, { size: 44, color: C.ink, align: 'right' });
+        rect(ctx, M, yy + 72, W - 2 * M, 50, 25, 'rgba(17,17,17,0.12)');
+        rect(ctx, M, yy + 72, Math.max(50, (W - 2 * M) * (p.questions / max) * ease(t, 1.2 + i * 0.2, 1, easeInOut)), 50, 25, i === 0 ? C.ink : C.white);
+      });
+    });
+
+    const [a, b] = list;
+    let caption;
+    if (S.isGroup) caption = `${short(a.name)} faz ${pct(a.questions / S.questions)} das perguntas do grupo.`;
+    else if (a.questions / Math.max(1, a.questions + b.questions) >= 0.58) caption = `${short(a.name)} pergunta, ${short(b.name)} responde. 😄`;
+    else caption = 'Vocês perguntam quase na mesma medida.';
+    rise(ctx, t, 2.2, () => paragraph(ctx, caption, M, y + list.length * 150 + 70, W - 2 * M, { size: 52, color: C.ink, maxLines: 2 }));
+    footer(ctx, C.ink, years(S));
+  },
+};
+
+// ------------------------------------------------------------------ bom dia e boa noite
+const bomdia = {
+  id: 'bom-dia-boa-noite',
+  dur: 7,
+  when: (S) => S.greetings.morning + S.greetings.night >= 5,
+  draw(ctx, t, S) {
+    ctx.fillStyle = C.yellow;
+    ctx.fillRect(0, 0, W, H / 2);
+    ctx.fillStyle = C.navy;
+    ctx.fillRect(0, H / 2, W, H / 2);
+    const rnd = seeded(11);
+    for (let i = 0; i < 40; i++) {
+      ctx.globalAlpha = 0.25 + 0.6 * Math.abs(Math.sin(t * 1.3 + i));
+      circle(ctx, rnd() * W, H / 2 + rnd() * (H / 2), 1.5 + rnd() * 3, C.white);
+    }
+    ctx.globalAlpha = 1;
+    circle(ctx, W - 200, 400, 130 * ease(t, 0.2, 1, easeBack), C.orange);
+    const moon = ease(t, 1.2, 1, easeBack);
+    circle(ctx, W - 200, 1250, 115 * moon, C.cream);
+    circle(ctx, W - 155, 1215, 100 * moon, C.navy);
+    label(ctx, 'Bom dia e boa noite', C.ink, t);
+
+    const lead = (key) => {
+      const p = [...S.people].sort((x, y) => y[key] - x[key])[0];
+      return S.people.length >= 2 && p && p[key] > 0 ? p : null;
+    };
+    const block = (y0, n, word, key, color, delay) => {
+      const size = fit(ctx, fmt(n), 600, 220);
+      rise(ctx, t, delay, () => text(ctx, fmt(n * ease(t, delay, 1.2, easeInOut)), M - 6, y0, { size, color }));
+      rise(ctx, t, delay + 0.2, () => text(ctx, word, M, y0 + 110, { size: 80, color }));
+      const p = lead(key);
+      if (p) rise(ctx, t, delay + 0.5, () => text(ctx, ellipsize(ctx, `${short(p.name)} manda mais: ${fmt(p[key])}`, W - 2 * M, 46, 700), M, y0 + 210, { size: 46, weight: 700, color }));
+    };
+    block(560, S.greetings.morning, '"bom dia"', 'goodMorning', C.ink, 0.3);
+    block(1330, S.greetings.night, '"boa noite"', 'goodNight', C.white, 1.3);
+
+    const owl = lead('lateNight');
+    if (owl) rise(ctx, t, 2.4, () => paragraph(ctx, `🦉 ${short(owl.name)} é quem mais fica acordado de madrugada.`, M, 1680, W - 2 * M, { size: 40, weight: 700, color: C.white, alpha: 0.85, maxLines: 2 }));
+    footer(ctx, C.white, years(S));
+  },
+};
+
+// ------------------------------------------------------------------ recordes
+const recordes = {
+  id: 'recordes',
+  dur: 7.5,
+  when: (S) => !!(S.records.burst || S.records.longest),
+  draw(ctx, t, S) {
+    background(ctx, C.ink);
+    label(ctx, 'Recordes', C.lime, t);
+    const titleH = paragraph(ctx, 'Os recordes da conversa', M, 340, W - 2 * M, { size: 110, color: C.white, reveal: ease(t, 0.1, 0.8) });
+
+    const { burst, gap, longest } = S.records;
+    const items = [];
+    if (burst) items.push([C.lime, '🏃', 'Maior rajada', `${fmt(burst.count)} mensagens seguidas`, `${short(burst.author)} mandou sem ninguém responder, em ${fmtDate(burst.date)}.`]);
+    if (gap && gap.ms >= 3600e3) {
+      const days = gap.ms / DAY;
+      const value = days >= 2 ? `${fmt(Math.floor(days))} dias sem conversar` : `${fmt(Math.round(gap.ms / 3600e3))} horas sem conversar`;
+      items.push([C.pink, '🤐', 'Maior sumiço', value, `De ${fmtDate(gap.from)} a ${fmtDate(gap.to)}.`]);
+    }
+    if (longest) items.push([C.yellow, '📜', 'Maior textão', `${fmt(longest.words)} palavras`, `${short(longest.author)}, em ${fmtDate(longest.date)}.`]);
+
+    const h = 300;
+    const y0 = 340 + titleH + 50;
+    items.forEach(([color, emoji, name, value, sub], i) => {
+      const y = y0 + i * (h + 40);
+      pop(ctx, t, 0.6 + i * 0.3, W / 2, y + h / 2, () => {
+        rect(ctx, M, y, W - 2 * M, h, 40, color);
+        text(ctx, emoji, M + 48, y + 110, { size: 84, baseline: 'middle' });
+        const x = M + 180;
+        const w = W - M - 44 - x;
+        text(ctx, name, x, y + 78, { size: 36, weight: 700, color: C.ink, alpha: 0.7 });
+        text(ctx, value, x, y + 158, { size: fit(ctx, value, w, 68), color: C.ink });
+        paragraph(ctx, sub, x, y + 218, w, { size: 34, weight: 600, color: C.ink, maxLines: 2, lineHeight: 1.2 });
+      });
+    });
+    footer(ctx, C.white, years(S));
+  },
+};
+
+const ALL = [abertura, primeira, total, linha, dia, pessoas, jeito, perguntas, horarios, bomdia, palavras, emojis, risadas, resposta, recordes, midia, resumo];
 
 export function buildSlides(S) {
   return ALL.filter((s) => !s.when || s.when(S));

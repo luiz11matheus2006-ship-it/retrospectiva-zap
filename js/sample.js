@@ -26,6 +26,11 @@ const PHRASES = [
   'vou fazer brigadeiro', 'guarda um pra mim', 'comprei o ingresso', 'show!!', 'foto do show ficou incrível',
   'tô no ônibus', 'o ônibus atrasou', 'chegando em casa', 'que dia', 'conta tudo', 'depois te conto',
 ];
+// Jeito de falar de cada um (pra tela "Jeito de falar").
+const SIGNATURE = {
+  Bia: ['mds', 'socorro', 'amei', 'tipo assim', 'gente??', 'aaaa amei', 'mds que vergonha', 'socorro que fofo', 'tô passada', 'chocada'],
+  Caio: ['mano', 'pô', 'suave', 'fechou', 'tranquilo', 'massa', 'demorou', 'mano do céu', 'pô que massa', 'suave, fechou'],
+};
 const EMOJIS = ['😂', '😂', '😂', '❤️', '❤️', '🥺', '😭', '😭', '🔥', '👀', '🙏', '😍', '🤡', '💀', '✨', '🥰', '😅', '🤣'];
 const OPENING = [
   [0, 0, 'Bia', 'oi! aqui é a Bia, da aula de fotografia 😅'],
@@ -64,7 +69,8 @@ export function sampleChat() {
     if (r < 0.145) return `VID-${id}.mp4 (arquivo anexado)`;
     if (r < 0.15) return who === 'Bia' ? 'Você apagou esta mensagem' : 'Mensagem apagada';
     if (r < 0.24) return laugh();
-    let text = pick(PHRASES);
+    let text = rand() < 0.3 ? pick(SIGNATURE[who]) : pick(PHRASES);
+    if (rand() < 0.004) text = Array.from({ length: 5 + Math.floor(rand() * 6) }, () => pick(PHRASES)).join(', ');
     if (rand() < 0.18) text += ' ' + laugh();
     if (rand() < 0.3) text += ' ' + pick(EMOJIS) + (rand() < 0.3 ? pick(EMOJIS) : '');
     if (rand() < 0.02) text += '\nsério';

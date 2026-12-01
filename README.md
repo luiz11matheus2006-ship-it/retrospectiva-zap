@@ -25,13 +25,18 @@ Funciona com conversas a dois e com grupos.
 | Abertura | Quem está na conversa e o período |
 | A primeira mensagem | A mensagem que começou tudo, com data e "há quantos dias" |
 | Total | Mensagens, média por dia, dias com conversa e palavras |
-| Quem fala mais | Ranking de mensagens e quem escreve textão |
-| Horários | Relógio de 24 horas e se vocês são corujas da madrugada |
+| Linha do tempo | Gráfico mês a mês e o mês mais animado |
 | O dia mais intenso | O dia com mais mensagens, a maior sequência de dias e o dia da semana favorito |
+| Quem fala mais | Ranking de mensagens e quem escreve textão |
+| Jeito de falar | As palavras que cada pessoa usa bem mais que as outras |
+| Perguntas | Quantas perguntas e quem pergunta mais |
+| Horários | Relógio de 24 horas e se vocês são corujas da madrugada |
+| Bom dia e boa noite | Quem manda mais "bom dia", mais "boa noite" e quem fica acordado de madrugada |
 | Palavras | As 8 palavras mais usadas (sem "de", "que", "pra"...) |
 | Emojis | O emoji de vocês e o favorito de cada um |
 | Risadas | Quantos kkkk, o maior kkkk da história e quem mais ri |
 | Tempo de resposta | Quem responde mais rápido e quem puxa assunto |
+| Recordes | Maior rajada de mensagens sem resposta, maior sumiço e maior textão |
 | Mídia | Áudios, fotos, figurinhas, vídeos, mensagens apagadas e editadas |
 | Resumo | Um cartão com tudo, pra fechar |
 
