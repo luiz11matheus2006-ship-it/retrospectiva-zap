@@ -1,0 +1,12 @@
+{
+  "name": "retrospectiva-zap",
+  "version": "1.0.0",
+  "description": "A retrospectiva da sua conversa do WhatsApp, em stories. Roda 100% no navegador.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 8765",
+    "test": "node --test test/"
+  },
+  "license": "MIT"
+}

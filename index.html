@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- A página não pode enviar dados pra lugar nenhum: connect-src 'none' bloqueia qualquer envio. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Retrospectiva do Zap: sua conversa do WhatsApp em stories</title>
+  <meta name="description" content="Quem manda mais mensagem, o emoji de vocês, o maior kkkk da história. A retrospectiva da sua conversa do WhatsApp em stories, sem enviar nada pra lugar nenhum.">
+  <meta name="theme-color" content="#F4EFE6">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Retrospectiva do Zap">
+  <meta property="og:description" content="A retrospectiva da sua conversa do WhatsApp em stories. Nada sai do seu aparelho.">
+  <meta property="og:image" content="https://luiz11matheus2006-ship-it.github.io/retrospectiva-zap/docs/og.jpg">
+  <meta property="og:url" content="https://luiz11matheus2006-ship-it.github.io/retrospectiva-zap/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M8 6h32a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H20l-10 9v-9H8a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6z" fill="#111"/><path d="M15 16h18L16 28h17" stroke="#D4FF3A" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Retrospectiva do Zap
+    </a>
+    <a class="top-link" href="#como">Como funciona</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="sticker">🔒 Nada sai do seu aparelho</p>
+        <h1>A retrospectiva da sua conversa do <mark>Zap</mark></h1>
+        <p class="lede">Quem manda mais mensagem, o emoji de vocês, o maior kkkk da história e o horário em que vocês mais conversam. Tudo em stories prontos pra postar.</p>
+
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept=".txt,.zip,text/plain,application/zip">
+          <span class="drop-icon" aria-hidden="true">↑</span>
+          <strong>Escolher a conversa</strong>
+          <span class="drop-hint hint-mouse">ou arraste o arquivo .txt ou .zip pra cá</span>
+          <span class="drop-hint hint-touch">arquivo .txt ou .zip exportado do WhatsApp</span>
+        </label>
+        <button class="ghost" id="demo" type="button">Ver um exemplo primeiro →</button>
+      </div>
+
+      <div class="hero-phone" aria-hidden="true">
+        <div class="phone"><canvas id="preview" width="1080" height="1920"></canvas></div>
+        <span class="float f1">🦉 corujas da madrugada</span>
+        <span class="float f2">kkkkkkkkkkkk</span>
+        <span class="float f3">❤️ 748 vezes</span>
+      </div>
+    </section>
+
+    <section class="how" id="como">
+      <h2>Como exportar a conversa</h2>
+      <p class="how-lede">Leva menos de um minuto. Funciona com conversas e com grupos.</p>
+      <div class="cards">
+        <article class="step">
+          <h3 class="chip lime">No Android</h3>
+          <ol>
+            <li>Abra a conversa ou o grupo.</li>
+            <li>Toque nos <b>três pontinhos ⋮</b>, depois em <b>Mais</b> e em <b>Exportar conversa</b>.</li>
+            <li>Escolha <b>Sem mídia</b>.</li>
+            <li>Salve o arquivo no celular (em Arquivos ou no Drive).</li>
+          </ol>
+        </article>
+        <article class="step">
+          <h3 class="chip pink">No iPhone</h3>
+          <ol>
+            <li>Abra a conversa e toque no <b>nome</b> lá em cima.</li>
+            <li>Role até o fim e toque em <b>Exportar conversa</b>.</li>
+            <li>Escolha <b>Sem mídia</b>.</li>
+            <li>Toque em <b>Salvar em Arquivos</b>.</li>
+          </ol>
+        </article>
+        <article class="step">
+          <h3 class="chip yellow">Depois</h3>
+          <p>Volte aqui, toque em <b>Escolher a conversa</b> e selecione o arquivo. Pode mandar o .zip do jeito que veio, não precisa abrir.</p>
+          <p>As telas ficam prontas na hora e dá pra baixar todas pra postar.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="privacy">
+      <div class="privacy-inner">
+        <h2>E a privacidade?</h2>
+        <p>Este site é só uma página. Ele lê o arquivo direto no seu navegador e não envia nada pra lugar nenhum: não tem servidor, não tem banco de dados, não tem contador de visitas. A própria página bloqueia qualquer envio de dados.</p>
+        <p>Quer ter certeza? Depois que a página abrir, desligue a internet e use do mesmo jeito. O <a href="https://github.com/luiz11matheus2006-ship-it/retrospectiva-zap">código é aberto</a>, então qualquer pessoa pode conferir.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom">
+    <p>Feito por quem manda kkkk demais · <a href="https://github.com/luiz11matheus2006-ship-it/retrospectiva-zap">Código no GitHub</a></p>
+    <p>Projeto independente, sem ligação com o WhatsApp nem com a Meta.</p>
+  </footer>
+
+  <div class="story" id="story" role="dialog" aria-modal="true" aria-label="Sua retrospectiva" hidden>
+    <div class="story-frame">
+      <div class="story-bars" id="bars"></div>
+      <canvas id="story-canvas" width="1080" height="1920" role="img"></canvas>
+      <button class="story-close" id="close" type="button" aria-label="Fechar">✕</button>
+      <div class="story-paused" id="paused" hidden>pausado</div>
+    </div>
+    <div class="story-actions">
+      <button id="save-one" type="button">Baixar esta tela</button>
+      <button id="save-all" class="primary" type="button">Baixar todas</button>
+    </div>
+    <p class="story-hint">Toque pra avançar · segure pra pausar</p>
+  </div>
+
+  <div class="loading" id="loading" hidden><span>Lendo a conversa</span></div>
+  <div class="toast" id="toast" role="alert" hidden></div>
+</body>
+</html>
