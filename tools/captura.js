@@ -1,7 +1,7 @@
-import { parseChat } from '../js/parser.js?v=4';
-import { computeStats } from '../js/stats.js?v=4';
-import { buildSlides, renderSlide } from '../js/slides.js?v=4';
-import { sampleChat } from '../js/sample.js?v=4';
+import { parseChat } from '../js/parser.js?v=5';
+import { computeStats } from '../js/stats.js?v=5';
+import { buildSlides, renderSlide } from '../js/slides.js?v=5';
+import { sampleChat } from '../js/sample.js?v=5';
 
 const params = new URLSearchParams(location.search);
 const index = Number(params.get('tela') || 1) - 1;

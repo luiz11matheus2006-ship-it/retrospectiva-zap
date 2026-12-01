@@ -8,7 +8,7 @@ import {
   W, H, M, C, ease, easeBack, easeInOut, clamp, seeded,
   fmt, fmtDate, fmtDayMonth, fmtMonthYear, fmtTime, fmtDuration, pct, WEEKDAYS,
   rect, card, circle, text, measure, fit, ellipsize, wrap, paragraph, background, label, footer, grain,
-} from './draw.js?v=4';
+} from './draw.js?v=5';
 
 const DAY = 86400000;
 
