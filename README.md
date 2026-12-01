@@ -62,7 +62,7 @@ Depois abra <http://localhost:8765>. Pra testar sem usar uma conversa de verdade
 npm test
 ```
 
-Os testes cobrem os formatos de exportação do Android e do iPhone (em português e em inglês), o `.zip` do iPhone e os cálculos das estatísticas.
+Os testes cobrem os formatos de exportação do Android e do iPhone (em português, inglês e espanhol, com horário de 24 horas, AM/PM ou "da tarde"), o `.zip` do iPhone e os cálculos das estatísticas.
 
 ### Gerar as imagens do README
 

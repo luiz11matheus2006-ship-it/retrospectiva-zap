@@ -4,6 +4,7 @@
 //   Android:  12/03/2024 21:15 - Ana: oi
 //   iPhone:   [12/03/2024, 21:15:32] Ana: oi
 //   Inglês:   3/12/24, 9:15 PM - Ana: hi      [3/12/24, 9:15:32 PM] Ana: hi
+//   12 horas: 26/08/2026 6:22 da tarde - Ana: oi   ("da manhã", "da tarde", "da noite", "da madrugada")
 //
 // Linhas sem data são continuação da mensagem anterior (mensagens com várias linhas).
 
@@ -12,7 +13,7 @@ const INVISIBLE = /[​-‏‪-‮⁠-⁩﻿]/g;
 // Espaços "especiais" que aparecem antes de AM/PM e dentro de datas.
 const ODD_SPACES = /[   ]/g;
 
-const DATE = String.raw`(\d{1,4})[./-](\d{1,2})[./-](\d{1,4}),?\s+(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?(?:\s*([ap])\.?\s*m\.?)?`;
+const DATE = String.raw`(\d{1,4})[./-](\d{1,2})[./-](\d{1,4}),?\s+(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?(?:\s*([ap]\.?\s*m\.?|d[ae] (?:la )?(?:manhã|mañana|tarde|noite|noche|madrugada)))?`;
 const IPHONE = new RegExp(String.raw`^\[${DATE}\]\s?(.*)$`, 'i');
 const ANDROID = new RegExp(String.raw`^${DATE}\s+[-–]\s(.*)$`, 'i');
 
@@ -21,6 +22,14 @@ const AUTHOR = /^([^:\n]{1,80}?):(?:\s|$)/;
 
 // Se a parte do "nome" tem uma dessas palavras, é aviso do sistema ("Ana adicionou Leo: ...").
 const SYSTEM_AUTHOR = /\b(adicionou|removeu|saiu|entrou|criou|mudou|alterou|added|removed|left|joined|created|changed)\b/i;
+
+// Converte "6 da tarde" / "6 PM" pra 18h.
+function to24h(hour, period) {
+  if (!period) return hour;
+  if (/^a|manh|mañana|madrugada/.test(period)) return hour === 12 ? 0 : hour;
+  if (/^p|tarde|noite|noche/.test(period)) return hour < 12 ? hour + 12 : hour;
+  return hour;
+}
 
 const EDITED = /\s*<(?:mensagem editada|esta mensagem foi editada|this message was edited|se editó este mensaje)>\s*$/i;
 
@@ -43,7 +52,7 @@ export function titleFromFileName(name = '') {
 }
 
 export function parseChat(raw) {
-  const lines = String(raw).split(/\r\n|\r|\n/);
+  const lines = String(raw).normalize('NFC').split(/\r\n|\r|\n/);
   const rows = [];
   let current = null;
   let maxFirst = 0;
@@ -55,14 +64,15 @@ export function parseChat(raw) {
     const line = original.replace(ODD_SPACES, ' ').replace(/^[‎‏‪-‮﻿]+/, '');
     const m = IPHONE.exec(line) || ANDROID.exec(line);
     if (m) {
-      const [, a, b, c, h, mi, s, ap, rest] = m;
-      current = { a: +a, b: +b, c: +c, yearFirst: a.length === 4, h: +h, mi: +mi, s: s ? +s : 0, ap: (ap || '').toLowerCase(), rest };
+      const [, a, b, c, h, mi, s, period, rest] = m;
+      const p = (period || '').toLowerCase();
+      current = { a: +a, b: +b, c: +c, yearFirst: a.length === 4, h: +h, mi: +mi, s: s ? +s : 0, period: p, rest };
       rows.push(current);
       if (!current.yearFirst) {
         maxFirst = Math.max(maxFirst, current.a);
         maxSecond = Math.max(maxSecond, current.b);
       }
-      if (ap) sawAmPm = true;
+      if (/^[ap]/.test(p)) sawAmPm = true;
     } else if (current) {
       current.rest += '\n' + line;
     }
@@ -78,10 +88,7 @@ export function parseChat(raw) {
     else if (monthFirst) [month, day, year] = [r.a, r.b, r.c];
     else [day, month, year] = [r.a, r.b, r.c];
     if (year < 100) year += 2000;
-    let hour = r.h;
-    if (r.ap === 'p' && hour < 12) hour += 12;
-    if (r.ap === 'a' && hour === 12) hour = 0;
-    const date = new Date(year, month - 1, day, hour, r.mi, r.s);
+    const date = new Date(year, month - 1, day, to24h(r.h, r.period), r.mi, r.s);
     if (Number.isNaN(date.getTime()) || month < 1 || month > 12 || day < 1 || day > 31) continue;
 
     const am = AUTHOR.exec(r.rest);

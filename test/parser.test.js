@@ -81,3 +81,28 @@ test('nome da conversa a partir do arquivo', () => {
   assert.equal(titleFromFileName('WhatsApp Chat - Bia (1).zip'), 'Bia');
   assert.equal(titleFromFileName('_chat.txt'), '');
 });
+
+test('Android em português com 12 horas ("da manhã", "da tarde"...)', () => {
+  const msgs = parseChat([
+    '26/08/2026 8:06 da manhã - As mensagens e ligações são protegidas com a criptografia de ponta a ponta.',
+    '26/08/2026 12:30 da madrugada - Ana ❣️❣️: ainda acordado?',
+    '26/08/2026 2:10 da madrugada - Leo: sim kkkk',
+    '26/08/2026 8:06 da manhã - Ana ❣️❣️: bom dia',
+    '26/08/2026 12:15 da tarde - Leo: almoçou?',
+    '26/08/2026 6:22 da tarde - Ana ❣️❣️: saindo',
+    '26/08/2026 11:40 da noite - Leo: boa noite',
+  ].join('\n'));
+  assert.equal(msgs.length, 6);
+  assert.deepEqual(msgs.map((m) => m.date.getHours()), [0, 2, 8, 12, 18, 23]);
+  assert.equal(msgs[0].author, 'Ana ❣️❣️');
+  assert.equal(msgs[0].date.getDate(), 26);
+  assert.equal(msgs[0].date.getMonth(), 7);
+});
+
+test('espanhol com "p. m." e "de la tarde"', () => {
+  const msgs = parseChat([
+    '14/3/25, 7:42 p. m. - Bia: hola',
+    '15/3/25, 6:05 de la tarde - Caio: qué tal',
+  ].join('\n'));
+  assert.deepEqual(msgs.map((m) => m.date.getHours()), [19, 18]);
+});
